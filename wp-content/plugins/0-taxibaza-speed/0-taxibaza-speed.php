@@ -1,16 +1,16 @@
 <?php
 /**
  * Plugin Name:       TaxiBaza Speed
- * Description:       Production fixes for speed and safety: stops logging PHP notices and deprecations on every request (WP_DEBUG_LOG is on in wp-config.php) and blocks public access to *.log files in wp-content. Deactivating restores the previous behaviour.
- * Version:           1.0.0
+ * Description:       Production fixes for speed and safety: Google Fonts served locally, 301 redirects from the old legal-page addresses, stops WPML from rewriting the theme's options strings on every page view (Slovak value is always the source), stops logging PHP notices and deprecations on every request (WP_DEBUG_LOG is on in wp-config.php) and blocks public access to *.log files in wp-content, runs WP-Cron from the Forpsi Timer instead of page views (DISABLE_WP_CRON). Deactivating restores the previous behaviour.
+ * Version:           1.5.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
- * Author:            Focus Emotion
+ * Author:            Results Factory
  * License:           GPL-2.0-or-later
  *
  * The folder name starts with "0-" so WordPress loads it before other plugins.
  * Real errors (fatal, warning) are still written to the log; only the noise is cut.
- * Translation logic of the site (theme, core, WPML) is not touched.
+ * How translations are looked up (theme, core, WPML) is not changed.
  *
  * @package TaxiBaza\Speed
  */
@@ -22,6 +22,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MARKER = 'TaxiBaza Speed: no public logs';
+
+require_once __DIR__ . '/includes/class-wpml-guard.php';
+require_once __DIR__ . '/includes/class-wpml-repair.php';
+require_once __DIR__ . '/includes/class-fonts.php';
+require_once __DIR__ . '/includes/class-redirects.php';
+require_once __DIR__ . '/includes/class-restore-images.php';
+require_once __DIR__ . '/includes/class-optimize-images.php';
+require_once __DIR__ . '/includes/class-filter-nofollow.php';
+WPML_Guard::init();
+Fonts::init();
+Redirects::init();
+Filter_Nofollow::init();
+if ( is_admin() ) {
+	WPML_Repair::init();
+	Restore_Images::init();
+}
 
 /**
  * 1. Log only real problems. With WP_DEBUG on, PHP 8.5 + WPML/ACF/Yoast produce
@@ -35,6 +51,16 @@ if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 	foreach ( [ 'deprecated_function_trigger_error', 'deprecated_argument_trigger_error', 'deprecated_class_trigger_error', 'deprecated_file_trigger_error', 'deprecated_hook_trigger_error', 'doing_it_wrong_trigger_error' ] as $filter ) {
 		add_filter( $filter, '__return_false', 99 );
 	}
+}
+
+/**
+ * 1b. WP-Cron is started by the Forpsi Timer every 5 minutes
+ *     (https://www.taxibaza.sk/wp-cron.php?doing_wp_cron), not on visitors' page
+ *     views. Same as DISABLE_WP_CRON in wp-config.php; deactivating the plugin
+ *     brings back the default behaviour.
+ */
+if ( ! defined( 'DISABLE_WP_CRON' ) ) {
+	define( 'DISABLE_WP_CRON', true );
 }
 
 /**
