@@ -72,6 +72,11 @@ $allowed_tabs     = $is_driver
 $allowed_statuses = [ 'all', 'publish', 'pending', 'draft', 'rejected', 'archived' ];
 $allowed_sorts    = [ 'date_desc', 'date_asc', 'price_asc', 'price_desc', 'updated_desc' ];
 
+// "Správy" — chat plugin (taxibaza-chat) decides who has it.
+$chat_on = (bool) apply_filters( 'tbc_cabinet_enabled', false );
+if ( $chat_on ) {
+	array_splice( $allowed_tabs, 1, 0, [ 'messages' ] );
+}
 if ( ! in_array( $tab, $allowed_tabs, true ) ) {
 	$tab = $default_tab;
 }
@@ -295,7 +300,7 @@ $show_updated   = ! empty( $_GET['updated'] );
 	// listings view only. They were rendered outside the tab switch, so Profile,
 	// Profile edit and Settings all inherited a "Вітаємо" block the designs for
 	// those screens do not have.
-	$show_hero = in_array( $tab, [ 'listings', 'requests' ], true );
+	$show_hero = in_array( $tab, [ 'listings', 'requests', 'messages' ], true );
 	?>
 	<?php if ( $show_hero ) : ?>
 	<div class="tb-cabinet__hero">
@@ -362,9 +367,21 @@ $show_updated   = ! empty( $_GET['updated'] );
 			<?php echo esc_html( $lbl_nav_listings ); ?>
 		</a>
 		<?php endif; ?>
+		<?php if ( $chat_on ) : ?>
+			<?php $chat_unread = (int) apply_filters( 'tbc_cabinet_unread', 0 ); ?>
+		<a
+			href="<?php echo $tab_url( 'messages' ); ?>"
+			class="tb-cabinet__tab<?php echo ( 'messages' === $tab ) ? ' tb-cabinet__tab--active' : ''; ?>"
+			role="tab"
+			aria-selected="<?php echo ( 'messages' === $tab ) ? 'true' : 'false'; ?>"
+		>
+			<?php echo esc_html( $lbl_nav_messages ); ?><span class="tbc-tab-badge" data-tbc-tab-badge<?php echo $chat_unread ? '' : ' hidden'; ?>><?php echo (int) $chat_unread; ?></span>
+		</a>
+		<?php else : ?>
 		<span class="tb-cabinet__tab tb-cabinet__tab--disabled" aria-disabled="true" title="<?php esc_attr_e( 'Незабаром', 'taxi-rental' ); ?>">
 			<?php echo esc_html( $lbl_nav_messages ); ?>
 		</span>
+		<?php endif; ?>
 		<a
 			href="<?php echo $tab_url( 'profile' ); ?>"
 			class="tb-cabinet__tab<?php echo ( 'profile' === $tab ) ? ' tb-cabinet__tab--active' : ''; ?>"
@@ -544,6 +561,12 @@ $show_updated   = ! empty( $_GET['updated'] );
 				</a>
 			</div>
 		<?php endif; ?>
+
+	<?php elseif ( 'messages' === $tab ) : ?>
+
+		<div class="tb-cabinet__tab-body">
+			<?php do_action( 'tbc_cabinet_messages' ); ?>
+		</div>
 
 	<?php elseif ( 'profile' === $tab ) : ?>
 

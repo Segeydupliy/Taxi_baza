@@ -86,6 +86,7 @@ $label_tg_join = tb_opt( 'tb_cat_owner_tg_btn', __( 'Приєднатись до
   <?php endif; ?>
 
   <?php echo function_exists( 'tbf_rented_similar' ) ? tbf_rented_similar( $post_id ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
+  <?php do_action( 'tbc_listing_button', $post_id ); // "Napísať do chatu" (plugin taxibaza-chat). ?>
 
   <button
     type="button"
