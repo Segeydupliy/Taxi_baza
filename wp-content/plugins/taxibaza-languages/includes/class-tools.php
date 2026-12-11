@@ -60,6 +60,19 @@ final class Tools {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		if ( isset( $_GET['diag'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view for admins.
+			$rows = Groups::rows();
+			foreach ( $rows as &$r ) {
+				$p           = $r['id'] ? get_post( $r['id'] ) : null;
+				$r['slug']   = $p ? $p->post_name : '';
+				$r['title']  = $p ? mb_substr( $p->post_title, 0, 40 ) : '';
+				$r['auto']   = $p ? (int) ( '' !== (string) get_post_meta( $p->ID, Auto_Translate::META_AUTO, true ) ) : 0;
+				$r['held']   = $p ? (int) (bool) get_post_meta( $p->ID, Auto_Translate::META_HELD, true ) : 0;
+			}
+			unset( $r );
+			echo '<div class="wrap"><script type="application/json" id="tbl-diag">' . wp_json_encode( [ 'rows' => $rows, 'slugs' => get_option( Slugs::DONE ), 'plan' => Slugs::plan() ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script></div>';
+			return;
+		}
 		$s      = DeepL::settings();
 		$notice = get_transient( 'tbl_notice_' . get_current_user_id() );
 		if ( is_array( $notice ) && isset( $_GET['done'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended

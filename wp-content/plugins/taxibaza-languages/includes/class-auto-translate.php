@@ -129,7 +129,7 @@ final class Auto_Translate {
 	 * Run without the core's "your listing was published / is in moderation"
 	 * e-mails: they belong to the original, not to each translation.
 	 */
-	private static function quietly( callable $fn ): void {
+	public static function quietly( callable $fn ): void {
 		$cb  = [ 'TaxiRental\Core\Notifications', 'listing_status' ];
 		$had = class_exists( 'TaxiRental\Core\Notifications' ) && false !== has_action( 'transition_post_status', $cb );
 		if ( $had ) {
@@ -215,6 +215,11 @@ final class Auto_Translate {
 			do_action( 'wpml_set_element_language_details', [ 'element_id' => $tid, 'element_type' => Groups::TYPE, 'trid' => $d['trid'], 'language_code' => $tl, 'source_language_code' => $lang ] );
 		}
 		update_post_meta( $id, '_tbl_lang_from', $old );
+		$slug = (string) get_post_field( 'post_name', $id );
+		$free = '' !== $slug ? Slugs::unique( $slug, $lang, $id ) : $slug;
+		if ( $free !== $slug ) {
+			wp_update_post( [ 'ID' => $id, 'post_name' => $free ] );
+		}
 		Groups::flush();
 		return true;
 	}
@@ -327,8 +332,9 @@ final class Auto_Translate {
 					'source_language_code' => $d['lang'],
 				]
 			);
-			// Same address as the original, in the language folder (WPML allows it once the language is known).
-			wp_update_post( [ 'ID' => $tid, 'post_name' => $orig->post_name ] );
+			// Same address as the original, in the language folder (WPML allows it once the language is known),
+			// unless another listing of that language already has it.
+			wp_update_post( [ 'ID' => $tid, 'post_name' => Slugs::unique( (string) $orig->post_name, $lang, $tid ) ] );
 		}
 		self::copy_meta( $id, $tid );
 		foreach ( $tr as $field => $text ) {

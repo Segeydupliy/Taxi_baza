@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Yoast SEO texts that WPML should let us translate (WPML -> String
+  Translation, domain "admin_texts_wpseo_titles"): titles and descriptions of
+  the catalogue, city/platform pages, listings and blog. Without this the
+  Slovak templates ("Archívy …", "Autá na prenájom…") showed in every language.
+-->
+<wpml-config>
+    <admin-texts>
+        <key name="wpseo_titles">
+            <key name="title-car_listing"/>
+            <key name="metadesc-car_listing"/>
+            <key name="title-ptarchive-car_listing"/>
+            <key name="metadesc-ptarchive-car_listing"/>
+            <key name="bctitle-ptarchive-car_listing"/>
+            <key name="social-title-car_listing"/>
+            <key name="social-description-car_listing"/>
+            <key name="social-title-ptarchive-car_listing"/>
+            <key name="social-description-ptarchive-car_listing"/>
+            <key name="title-tax-city"/>
+            <key name="metadesc-tax-city"/>
+            <key name="social-title-tax-city"/>
+            <key name="social-description-tax-city"/>
+            <key name="title-tax-platform"/>
+            <key name="metadesc-tax-platform"/>
+            <key name="social-title-tax-platform"/>
+            <key name="social-description-tax-platform"/>
+            <key name="title-tax-ride_category"/>
+            <key name="metadesc-tax-ride_category"/>
+            <key name="social-title-tax-ride_category"/>
+            <key name="social-description-tax-ride_category"/>
+            <key name="title-tax-car_make"/>
+            <key name="metadesc-tax-car_make"/>
+            <key name="social-title-tax-car_make"/>
+            <key name="social-description-tax-car_make"/>
+            <key name="title-tax-category"/>
+            <key name="metadesc-tax-category"/>
+            <key name="social-title-tax-category"/>
+            <key name="social-description-tax-category"/>
+            <key name="title-tax-post_tag"/>
+            <key name="metadesc-tax-post_tag"/>
+            <key name="social-title-tax-post_tag"/>
+            <key name="social-description-tax-post_tag"/>
+            <key name="title-post"/>
+            <key name="metadesc-post"/>
+            <key name="social-title-post"/>
+            <key name="social-description-post"/>
+            <key name="title-page"/>
+            <key name="metadesc-page"/>
+            <key name="social-title-page"/>
+            <key name="social-description-page"/>
+            <key name="title-home-wpseo"/>
+            <key name="metadesc-home-wpseo"/>
+            <key name="title-archive-wpseo"/>
+            <key name="metadesc-archive-wpseo"/>
+            <key name="title-author-wpseo"/>
+            <key name="metadesc-author-wpseo"/>
+            <key name="title-search-wpseo"/>
+            <key name="title-404-wpseo"/>
+            <key name="breadcrumbs-home"/>
+            <key name="breadcrumbs-archiveprefix"/>
+            <key name="breadcrumbs-searchprefix"/>
+            <key name="breadcrumbs-404crumb"/>
+            <key name="breadcrumbs-prefix"/>
+            <key name="open_graph_frontpage_title"/>
+            <key name="open_graph_frontpage_desc"/>
+            <key name="website_name"/>
+            <key name="alternate_website_name"/>
+            <key name="company_name"/>
+        </key>
+    </admin-texts>
+</wpml-config>

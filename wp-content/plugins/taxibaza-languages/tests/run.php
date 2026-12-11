@@ -89,6 +89,7 @@ namespace {
 	function get_object_taxonomies( $t ) { return [ 'city' ]; }
 	function wp_get_object_terms( $id, $tax, $a = [] ) { return $GLOBALS['__terms'][ $id ][ $tax ] ?? []; }
 	function wp_set_object_terms( $id, $terms, $tax ) { $GLOBALS['__terms'][ $id ][ $tax ] = $terms; return $terms; }
+	function get_post_field( $f, $id ) { return $GLOBALS['__posts'][ (int) $id ][ $f ] ?? ''; }
 	function get_the_title( $id ) { return $GLOBALS['__posts'][ $id ]['post_title'] ?? ''; }
 
 	class WP_Post { public function __construct( array $a ) { foreach ( $a as $k => $v ) { $this->$k = $v; } } }
@@ -116,6 +117,7 @@ namespace {
 	require dirname( __DIR__ ) . '/includes/class-auto-translate.php';
 	require dirname( __DIR__ ) . '/includes/class-detect.php';
 	require dirname( __DIR__ ) . '/includes/class-admin-mail.php';
+	require dirname( __DIR__ ) . '/includes/class-slugs.php';
 
 	$GLOBALS['__fail'] = 0; $GLOBALS['__n'] = 0;
 	function check( string $name, bool $ok ): void { $GLOBALS['__n']++; if ( ! $ok ) { $GLOBALS['__fail']++; echo "FAIL  $name\n"; } }
@@ -135,6 +137,7 @@ namespace {
 	use TaxiBaza\Languages\Auto_Translate;
 	use TaxiBaza\Languages\Detect;
 	use TaxiBaza\Languages\Admin_Mail;
+	use TaxiBaza\Languages\Slugs;
 
 	// Data: Passat 841 (sk original) with empty translations 1428 (deleted) and 1429 (trash);
 	// Corolla 10 (sk) + 11 (uk published) + 12 (en draft); KTM 2043 (uk original, author 7); loose 77.
@@ -143,6 +146,24 @@ namespace {
 	$post( 10, 'publish', 1, 'Corolla' ); $post( 11, 'publish', 1, 'Corolla' ); $post( 12, 'draft', 1, 'Corolla' );
 	$post( 2043, 'publish', 7, 'KTM Skoda' ); $post( 77, 'pending', 3, 'Loose' );
 	$GLOBALS['__icl'] = [ 841 => [ 1, 'sk', '' ], 1428 => [ 1, 'uk', 'sk' ], 1429 => [ 1, 'ru', 'sk' ], 10 => [ 2, 'sk', '' ], 11 => [ 2, 'uk', 'sk' ], 12 => [ 2, 'en', 'sk' ], 2043 => [ 3, 'uk', '' ] ];
+	Slugs::$taken = function ( $slug, $lang, $except ) {
+		foreach ( $GLOBALS['__posts'] as $id => $p ) {
+			if ( $id !== $except && 'car_listing' === $p['post_type'] && ! in_array( $p['post_status'], [ 'trash', 'auto-draft' ], true ) && $p['post_name'] === $slug && ( $GLOBALS['__icl'][ $id ][1] ?? '' ) === $lang ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	Slugs::$listings = function () {
+		$out = [];
+		ksort( $GLOBALS['__posts'] );
+		foreach ( $GLOBALS['__posts'] as $id => $p ) {
+			if ( 'car_listing' === $p['post_type'] && ! in_array( $p['post_status'], [ 'trash', 'auto-draft' ], true ) && isset( $GLOBALS['__icl'][ $id ] ) && '' !== $p['post_name'] ) {
+				$out[] = [ 'id' => $id, 'lang' => $GLOBALS['__icl'][ $id ][1], 'slug' => $p['post_name'] ];
+			}
+		}
+		return $out;
+	};
 	Groups::$source = function () {
 		$rows = [];
 		foreach ( $GLOBALS['__icl'] as $id => $r ) {
@@ -305,6 +326,18 @@ namespace {
 	wp_delete_post( 2043, true );
 	Groups::flush();
 	check( 'original deleted -> its machine translations deleted', ! get_post( $sk ) && ! get_post( $en ) && get_post( 11 ) );
+
+	echo "Unique addresses per language\n";
+	$post( 5001, 'publish', 1, 'Passat TDI 2021' ); $GLOBALS['__posts'][5001]['post_name'] = 'passat-tdi-2021'; $GLOBALS['__icl'][5001] = [ 51, 'uk', 'sk' ];
+	$post( 5002, 'publish', 1, 'Passat TDI 2021' ); $GLOBALS['__posts'][5002]['post_name'] = 'passat-tdi-2021'; $GLOBALS['__icl'][5002] = [ 52, 'uk', 'sk' ];
+	$post( 5003, 'publish', 1, 'Passat TDI 2021' ); $GLOBALS['__posts'][5003]['post_name'] = 'passat-tdi-2021'; $GLOBALS['__icl'][5003] = [ 52, 'sk', '' ];
+	check( 'free in another language -> same address', 'passat-tdi-2021' === Slugs::unique( 'passat-tdi-2021', 'en', 0 ) );
+	check( 'taken in that language -> -2', 'passat-tdi-2021-2' === Slugs::unique( 'passat-tdi-2021', 'uk', 0 ) );
+	check( 'plan: only the newer UK duplicate', [ 5002 => '' ] === Slugs::plan() );
+	$renamed = Slugs::repair();
+	check( 'repair renames the newer one', [ 5002 => 'passat-tdi-2021-2' ] === $renamed && 'passat-tdi-2021' === get_post_field( 'post_name', 5001 ) && [] === Slugs::plan() );
+	foreach ( [ 5001, 5002, 5003 ] as $x ) { unset( $GLOBALS['__posts'][ $x ], $GLOBALS['__icl'][ $x ] ); }
+	Groups::flush();
 
 	echo "\n" . $GLOBALS['__n'] . ' checks, ' . $GLOBALS['__fail'] . " failed\n";
 	exit( $GLOBALS['__fail'] ? 1 : 0 );
