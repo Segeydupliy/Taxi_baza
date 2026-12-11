@@ -1,0 +1,107 @@
+/* TaxiBaza Chat — cabinet "Správy" (Figma User Messages 200:1792 / mobile 264:12079, 264:12363). */
+.tbc { --tbc-bg: #f9f9f9; --tbc-line: #e5e5e5; --tbc-muted: #737373; --tbc-accent: #02f797; --tbc-accent-soft: rgba(2, 247, 151, .1); --tbc-other: #f2f2f2; --tbc-online: #33b266;
+  display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; height: min(779px, calc(100vh - 160px)); min-height: 520px; font-family: inherit; color: #000; }
+.tbc *, .tbc *::before, .tbc *::after { box-sizing: border-box; }
+.tbc__loading { grid-column: 1 / -1; background: var(--tbc-bg); border-radius: 16px; }
+.tbc__side, .tbc__main { background: var(--tbc-bg); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+/* Sidebar */
+.tbc__search { padding: 16px; border-bottom: 1px solid var(--tbc-line); }
+.tbc__search label { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 100px; padding: 10px 16px; }
+.tbc__search svg { flex: none; color: #1f1f1f; }
+.tbc__search input { border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; width: 100%; padding: 0; color: #000; }
+.tbc__search input::placeholder { color: var(--tbc-muted); }
+.tbc__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.tbc__item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--tbc-line); background: transparent; padding: 16px; cursor: pointer; font: inherit; color: inherit; }
+.tbc__item:hover { background: rgba(0, 0, 0, .025); }
+.tbc__item.is-active { background: var(--tbc-accent-soft); }
+.tbc__item-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.tbc__item-name { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbc__item-date, .tbc__item-car { font-size: 12px; color: var(--tbc-muted); white-space: nowrap; }
+.tbc__item-car { display: block; overflow: hidden; text-overflow: ellipsis; }
+.tbc__item-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.tbc__item-text { font-size: 14px; color: var(--tbc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbc__item.is-unread .tbc__item-text { color: #000; font-weight: 500; }
+.tbc__badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--tbc-accent); color: #000; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.tbc__tick { flex: none; width: 20px; height: 20px; color: #9e9e9e; }
+.tbc__tick.is-read { color: #1f1f1f; }
+.tbc__side-foot { padding: 12px 16px; border-top: 1px solid var(--tbc-line); font-size: 13px; color: var(--tbc-muted); }
+.tbc__side-foot label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+/* Main */
+.tbc__empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--tbc-muted); font-size: 14px; text-align: center; padding: 24px; }
+.tbc__empty-icon { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; color: #555; }
+.tbc__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--tbc-line); }
+.tbc__head-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tbc__back { display: none; border: 0; background: none; padding: 4px; margin: -4px 0 -4px -8px; cursor: pointer; color: #000; }
+.tbc__name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbc__status { font-size: 12px; color: var(--tbc-muted); margin-top: 2px; }
+.tbc__status.is-online { color: var(--tbc-online); }
+.tbc__tools { display: flex; gap: 8px; }
+.tbc__tool { border: 0; background: none; padding: 0; width: 24px; height: 24px; cursor: pointer; color: #1f1f1f; display: inline-flex; }
+.tbc__tool:hover { color: #000; opacity: .7; }
+.tbc__car { display: flex; align-items: center; gap: 16px; padding: 24px; border-bottom: 1px solid var(--tbc-line); text-decoration: none; color: inherit; }
+.tbc__car img, .tbc__car-ph { width: 64px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; background: #e9e9e9; }
+.tbc__car-title { font-size: 14px; font-weight: 600; }
+.tbc__car-price { font-size: 15px; margin-top: 4px; }
+.tbc__msgs { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
+.tbc__day { align-self: center; font-size: 12px; color: var(--tbc-muted); }
+.tbc__msg { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; max-width: 100%; }
+.tbc__msg.is-mine { align-items: flex-end; }
+.tbc__bubble { background: var(--tbc-other); border-radius: 16px; padding: 12px 16px; font-size: 15px; line-height: 1.4; max-width: min(640px, 85%); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tbc__msg.is-mine .tbc__bubble { background: var(--tbc-accent); }
+.tbc__msg.is-hidden .tbc__bubble { background: transparent; border: 1px dashed var(--tbc-line); color: var(--tbc-muted); font-style: italic; }
+.tbc__msg.is-pending .tbc__bubble { opacity: .6; }
+.tbc__msg.is-failed .tbc__bubble { outline: 1px solid #e53935; }
+.tbc__time { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--tbc-muted); }
+.tbc__notice { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; font-size: 14px; padding: 24px 0 8px; }
+.tbc__notice-icon { width: 80px; height: 80px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.tbc__btn-outline { border: 1px solid #000; background: #fff; border-radius: 100px; padding: 8px 20px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tbc__compose { display: flex; gap: 12px; align-items: flex-end; padding: 24px; border-top: 1px solid var(--tbc-line); }
+.tbc__compose textarea { flex: 1; resize: none; border: 0; background: #fff; border-radius: 4px; padding: 16px 24px; font: inherit; font-size: 15px; line-height: 1.2; min-height: 50px; max-height: 160px; outline: 0; color: #000; }
+.tbc__compose textarea::placeholder { color: rgba(0, 0, 0, .5); }
+.tbc__compose textarea:focus-visible { box-shadow: 0 0 0 2px var(--tbc-accent); }
+.tbc__send { width: 44px; height: 44px; border-radius: 100px; border: 0; background: var(--tbc-accent); color: #000; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; margin-bottom: 3px; }
+.tbc__compose.is-disabled { opacity: .45; pointer-events: none; }
+.tbc__error { color: #c62828; font-size: 13px; padding: 0 24px 12px; }
+/* Dialog */
+.tbc__dialog { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+.tbc__dialog-box { background: #fff; border-radius: 16px; padding: 24px; width: min(420px, 100%); display: flex; flex-direction: column; gap: 16px; }
+.tbc__dialog-box h3 { margin: 0; font-size: 18px; }
+.tbc__dialog-box p { margin: 0; font-size: 15px; }
+.tbc__dialog-box label { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; }
+.tbc__dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tbc__btn { border: 0; border-radius: 100px; padding: 10px 20px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--tbc-accent); color: #000; }
+.tbc__btn--ghost { background: #f2f2f2; }
+.tbc__toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 18px; border-radius: 100px; font-size: 14px; z-index: 10000; }
+/* Listing page button */
+.tbc-write-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; margin: 0 0 12px; border: 1.5px solid #000; border-radius: 100px; color: #000; text-decoration: none; font-weight: 600; font-size: 15px; }
+.tbc-write-btn:hover { background: #02f797; border-color: #02f797; }
+/* Cabinet tab badge */
+.tbc-tab-badge { display: inline-flex; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: #02f797; color: #000; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; vertical-align: 1px; }
+/* Moderation (panel) */
+.tbc-mod__card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 20px; margin: 0 0 16px; }
+.tbc-mod__head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.tbc-mod__who { font-size: 13px; color: #737373; }
+.tbc-mod__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tbc-mod-form { display: inline; margin: 0; }
+.tbc-mod__listing { margin: 12px 0 8px; font-weight: 600; }
+.tbc-mod__msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tbc-mod__msg { background: #f7f7f7; border-radius: 10px; padding: 8px 12px; display: grid; gap: 2px; }
+.tbc-mod__msg.is-reported { background: #fff4e5; }
+.tbc-mod__msg.is-target { outline: 2px solid #f5a623; }
+.tbc-mod__msg.is-hidden .tbc-mod__text { text-decoration: line-through; color: #999; }
+.tbc-mod__meta { font-size: 12px; color: #737373; }
+.tbc-mod__link { border: 0; background: none; padding: 0; color: #c62828; font-size: 12px; cursor: pointer; justify-self: start; }
+/* Mobile (Figma 390): one panel at a time */
+@media (max-width: 1023px) {
+  .tbc { grid-template-columns: 1fr; gap: 0; height: auto; min-height: 0; }
+  .tbc__side { border-radius: 0; background: transparent; }
+  .tbc[data-view="thread"] .tbc__side, .tbc[data-view="list"] .tbc__main { display: none; }
+  .tbc__main { border-radius: 0; height: calc(100vh - 140px); min-height: 480px; background: transparent; }
+  .tbc__back { display: inline-flex; }
+  .tbc__head, .tbc__car, .tbc__msgs, .tbc__compose { padding-left: 16px; padding-right: 16px; }
+  .tbc__car { padding-top: 16px; padding-bottom: 16px; }
+  .tbc__compose { padding-top: 16px; padding-bottom: 16px; }
+  .tbc__bubble { max-width: 100%; }
+  .tbc__search { background: #f9f9f9; }
+  .tbc__list { background: #f9f9f9; min-height: 200px; }
+}
