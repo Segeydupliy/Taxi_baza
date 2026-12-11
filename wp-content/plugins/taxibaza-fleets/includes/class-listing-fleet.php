@@ -73,8 +73,7 @@ final class Listing_Fleet {
 		if ( self::is_fleet_listing( $post_id ) ) {
 			return [ 'fleet' => true, 'name' => self::fleet_name( $author ) ];
 		}
-		$user = get_userdata( $author );
-		return [ 'fleet' => false, 'name' => $user ? (string) $user->display_name : '' ];
+		return [ 'fleet' => false, 'name' => Public_Owner::short_name( $author ) ];
 	}
 
 	/**

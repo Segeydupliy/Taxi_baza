@@ -1,0 +1,39 @@
+/* Rented / available (plugin taxibaza-fleets). */
+.tb-car-card__image-wrap, .tb-gallery__main, .tbf-rented-host { position: relative; display: block; }
+.tbf-rented { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; border-radius: inherit; z-index: 2; }
+.tbf-rented__badge { background: #02c97a; color: #fff; font-weight: 700; font-size: 16px; line-height: 1; padding: 8px 14px; border-radius: 999px; letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.tbf-rented__date { color: #fff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.tbf-rented-similar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid currentColor; font-weight: 600; font-size: 14px; text-decoration: none; color: inherit; }
+.tbf-rented-similar:hover { background: #02f797; border-color: #02f797; color: #111; }
+.tb-car-card .tbf-rented-similar { margin-top: 8px; align-self: flex-start; }
+.tb-owner-box .tbf-rented-similar { width: 100%; margin: 0 0 12px; padding: 12px 16px; }
+.tbf-free-pill { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
+.tbf-free-pill__box { width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; display: inline-block; position: relative; }
+.tbf-free-pill.is-active .tbf-free-pill__box { background: #02f797; border-color: #02f797; }
+.tbf-free-pill.is-active .tbf-free-pill__box::after { content: ""; position: absolute; left: 4px; top: 1px; width: 5px; height: 9px; border: solid #111; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* Cabinet switch */
+.tbf-rent-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px; }
+.tbf-rent-switch__seg { display: inline-flex; border: 1px solid #d9d9d9; border-radius: 999px; overflow: hidden; }
+.tbf-rent-switch__seg button { border: 0; background: transparent; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.tbf-rent-switch__seg button[aria-checked="true"] { background: #111; color: #fff; }
+.tbf-rent-switch.is-rented .tbf-rent-switch__seg button[data-v="1"] { background: #02c97a; color: #fff; }
+.tbf-rent-switch__from { display: none; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+.tbf-rent-switch.is-rented .tbf-rent-switch__from { display: inline-flex; }
+.tbf-rent-switch__from input { border: 1px solid #d9d9d9; border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 14px; }
+.tbf-rent-switch__msg { font-size: 13px; color: #0a7d48; }
+.tbf-rent-switch.is-busy { opacity: .6; pointer-events: none; }
+/* City hub */
+.tbf-city-news, .tbf-city-partners { padding: 48px 0 8px; }
+.tbf-city-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.tbf-city-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); }
+.tbf-city-head__more { font-weight: 600; white-space: nowrap; color: inherit; }
+.tbf-city-partners__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.tbf-city-partners__list a { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e5e5e5; border-radius: 14px; text-decoration: none; color: inherit; background: #fff; }
+.tbf-city-partners__list a:hover { border-color: #02f797; }
+.tbf-city-partners__logo { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: #f2f2f2; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.tbf-city-partners__logo img { width: 100%; height: 100%; object-fit: cover; }
+.tbf-city-partners__name { font-weight: 600; }
+.tbf-blog-cities { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+.tbf-blog-cities__pill { padding: 6px 14px; border: 1px solid #d9d9d9; border-radius: 999px; text-decoration: none; color: inherit; font-size: 14px; }
+.tbf-blog-cities__pill.is-active { background: #111; color: #fff; border-color: #111; }
+@media (max-width: 640px) { .tbf-city-head { flex-direction: column; align-items: flex-start; gap: 6px; } }

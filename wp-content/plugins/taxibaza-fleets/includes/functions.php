@@ -52,3 +52,56 @@ if ( ! function_exists( 'tbf_count_listings' ) ) {
 		);
 	}
 }
+
+if ( ! function_exists( 'tbf_public_owner_name' ) ) {
+	/** Name shown to visitors for a listing: fleet name or "Adam V.". */
+	function tbf_public_owner_name( int $post_id ): string {
+		return \TaxiBaza\Fleets\Public_Owner::listing_name( $post_id );
+	}
+}
+
+if ( ! function_exists( 'tbf_listing_contacts' ) ) {
+	/**
+	 * Contacts of a listing: its own fields, the owner's profile for empty ones.
+	 *
+	 * @return array{phone:string,telegram:string,whatsapp:string}
+	 */
+	function tbf_listing_contacts( int $post_id ): array {
+		return \TaxiBaza\Fleets\Public_Owner::contacts( $post_id );
+	}
+}
+
+if ( ! function_exists( 'tbf_rented_overlay' ) ) {
+	/** Dark overlay + "Prenajaté" label for the listing photo ('' when available). */
+	function tbf_rented_overlay( int $post_id ): string {
+		return \TaxiBaza\Fleets\Rented::overlay( $post_id );
+	}
+}
+
+if ( ! function_exists( 'tbf_rented_similar' ) ) {
+	/** "Podobné autá" button for a rented listing ('' when available). */
+	function tbf_rented_similar( int $post_id, string $class = '' ): string {
+		return \TaxiBaza\Fleets\Rented::similar_button( $post_id, $class );
+	}
+}
+
+if ( ! function_exists( 'tbf_free_filter_link' ) ) {
+	/** "Len voľné" switch for the catalogue filter bar. */
+	function tbf_free_filter_link( string $current_url = '' ): string {
+		return \TaxiBaza\Fleets\Rented::filter_link( $current_url );
+	}
+}
+
+if ( ! function_exists( 'tbf_city_sections' ) ) {
+	/** Articles and partner fleets of a city (for /mesto/<city>/). */
+	function tbf_city_sections( \WP_Term $city ): string {
+		return \TaxiBaza\Fleets\City_Hub::city_sections( $city );
+	}
+}
+
+if ( ! function_exists( 'tbf_blog_city_pills' ) ) {
+	/** City filter for the blog toolbar. */
+	function tbf_blog_city_pills( string $base ): string {
+		return \TaxiBaza\Fleets\City_Hub::blog_pills( $base );
+	}
+}

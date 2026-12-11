@@ -461,7 +461,7 @@ namespace TaxiBaza\Fleets\Tests {
 	$GLOBALS['__env']['ajax'] = true;
 	$_POST = [ 'action' => 'tb_submit_listing', 'tbf_fleet_listing_sent' => '1' ];
 	$L::on_save( 700, (object) [ 'post_author' => 70 ] );
-	check( 'unchecked box -> independent listing', '0' === get_post_meta( 700, 'tbf_fleet_listing' ) && [ 'fleet' => false, 'name' => 'User 70' ] === tbf_listing_owner( 700 ) );
+	check( 'unchecked box -> independent listing (person, short name)', '0' === get_post_meta( 700, 'tbf_fleet_listing' ) && [ 'fleet' => false, 'name' => 'User 7.' ] === tbf_listing_owner( 700 ) );
 	$_POST['tbf_fleet_listing'] = '1';
 	$L::on_save( 700, (object) [ 'post_author' => 70 ] );
 	check( 'checked box -> fleet listing', '1' === get_post_meta( 700, 'tbf_fleet_listing' ) && $L::is_fleet_listing( 700 ) );
@@ -797,6 +797,14 @@ namespace TaxiBaza\Fleets\Tests {
 	check( 'owner with 5 active cannot send a 6th', true === $L::over( 301, 0 ) );
 	check( 'admin with 99: no limit', false === $L::over( 303, 0 ) );
 	$L::$counter = null;
+
+	echo "Public owner name\n";
+	$P = '\\TaxiBaza\\Fleets\\Public_Owner';
+	check( 'first + last -> "Adam V."', 'Adam V.' === $P::shorten( 'Adam', 'Varga' ) );
+	check( 'display name only -> "Adam V."', 'Adam V.' === $P::shorten( 'Adam Varga' ) );
+	check( 'two first names -> first word only', 'Jana N.' === $P::shorten( 'Jana Mária', 'Nováková' ) );
+	check( 'Cyrillic surname initial', 'Олег Ш.' === $P::shorten( 'Олег', 'шевченко' ) );
+	check( 'single word stays', 'adam123' === $P::shorten( 'adam123' ) );
 
 	echo "\n$n checks, $fails failed\n";
 	exit( $fails ? 1 : 0 );

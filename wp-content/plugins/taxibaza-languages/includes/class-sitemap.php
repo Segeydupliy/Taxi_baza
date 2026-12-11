@@ -1,6 +1,11 @@
 <?php
 /**
- * Yoast sitemap: each translation of a listing under its own language address
+ * Yoast sitemaps per language: /post-sitemap.xml lists the Slovak posts only,
+ * /uk/post-sitemap.xml the Ukrainian ones, and so on (all post types).
+ * Without WPML SEO, Yoast listed every translation in every language map, so
+ * each article appeared 4 times with the same address.
+ *
+ * Also: each translation of a listing under its own language address
  * (/avto/…, /uk/avto/…, /ru/avto/…, /en/avto/…), as the hreflang on the page
  * already does. WPML gave every translation the Slovak address, so the same
  * URL appeared up to 4 times and the other languages were missing.
@@ -18,6 +23,45 @@ final class Sitemap {
 
 	public static function init(): void {
 		add_filter( 'wpseo_xml_sitemap_post_url', [ self::class, 'post_url' ], 20, 2 );
+		add_filter( 'wpseo_posts_join', [ self::class, 'join' ], 20, 2 );
+		add_filter( 'wpseo_posts_where', [ self::class, 'where' ], 20, 2 );
+		add_filter( 'wpseo_typecount_join', [ self::class, 'join' ], 20, 2 );
+		add_filter( 'wpseo_typecount_where', [ self::class, 'where' ], 20, 2 );
+	}
+
+	/** Translatable post type? (WPML element type) */
+	private static function translatable( string $post_type ): bool {
+		return '' !== $post_type && (bool) apply_filters( 'wpml_is_translated_post_type', false, $post_type );
+	}
+
+	/**
+	 * @param string $join      SQL join.
+	 * @param string $post_type Post type of the sitemap.
+	 */
+	public static function join( $join, $post_type = '' ) {
+		$join = (string) $join;
+		if ( ! Groups::wpml() || ! self::translatable( (string) $post_type ) ) {
+			return $join;
+		}
+		global $wpdb;
+		return $join . $wpdb->prepare( " INNER JOIN {$wpdb->prefix}icl_translations tbl_smt ON tbl_smt.element_id = {$wpdb->posts}.ID AND tbl_smt.element_type = %s", 'post_' . $post_type );
+	}
+
+	/**
+	 * @param string $where     SQL where.
+	 * @param string $post_type Post type of the sitemap.
+	 */
+	public static function where( $where, $post_type = '' ) {
+		$where = (string) $where;
+		if ( ! Groups::wpml() || ! self::translatable( (string) $post_type ) ) {
+			return $where;
+		}
+		$lang = (string) apply_filters( 'wpml_current_language', '' );
+		if ( '' === $lang || 'all' === $lang ) {
+			return $where;
+		}
+		global $wpdb;
+		return $where . $wpdb->prepare( ' AND tbl_smt.language_code = %s', $lang );
 	}
 
 	/** Language folder of an address: 'uk' for …/uk/avto/x/, '' for the main language. */

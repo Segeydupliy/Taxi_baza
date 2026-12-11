@@ -43,6 +43,9 @@ final class Fleet_Pages {
 		add_filter( 'wpseo_opengraph_desc', [ self::class, 'seo_desc' ], 20 );
 		add_filter( 'wpseo_canonical', [ self::class, 'seo_url' ], 20 );
 		add_filter( 'wpseo_opengraph_url', [ self::class, 'seo_url' ], 20 );
+		add_filter( 'wpseo_opengraph_image', [ self::class, 'seo_image' ], 20 );
+		add_filter( 'wpseo_twitter_image', [ self::class, 'seo_image' ], 20 );
+		add_action( 'wpseo_add_opengraph_images', [ self::class, 'add_og_image' ] );
 		add_filter( 'body_class', [ self::class, 'body_class' ] );
 		add_filter( 'icl_ls_languages', [ self::class, 'language_links' ] );
 		add_filter( 'wpml_hreflangs', [ self::class, 'hreflangs' ] );
@@ -236,6 +239,36 @@ final class Fleet_Pages {
 	 */
 	public static function seo_desc( $desc ) {
 		return self::is_fleet_page() ? self::description() : $desc;
+	}
+
+	/** Logo of the fleet ('' when none or not a fleet page). */
+	public static function logo_url(): string {
+		if ( ! self::$fleet ) {
+			return '';
+		}
+		$card = Directory::card( self::$fleet );
+		$p    = (array) ( $card['profile'] ?? [] );
+		if ( ! empty( $p['logo_id'] ) ) {
+			$full = wp_get_attachment_image_url( (int) $p['logo_id'], 'large' );
+			if ( $full ) {
+				return (string) $full;
+			}
+		}
+		return (string) ( $card['logo'] ?? '' );
+	}
+
+	/** og:image / twitter:image of a fleet page = the fleet's logo. */
+	public static function seo_image( $url ) {
+		$logo = self::logo_url();
+		return '' !== $logo ? $logo : $url;
+	}
+
+	/** When Yoast has no image at all for the page, give it the logo. */
+	public static function add_og_image( $images ): void {
+		$logo = self::logo_url();
+		if ( '' !== $logo && is_object( $images ) && method_exists( $images, 'add_image_by_url' ) ) {
+			$images->add_image_by_url( $logo );
+		}
 	}
 
 	public static function url( ?string $lang = null ): string {

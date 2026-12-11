@@ -1,22 +1,43 @@
-/* TaxiBaza — GA4 events (G-82EESDNFQV). Events reach gtag only after consent (Complianz loads GA); until then they wait up to 60 s. No names, e-mails, phones or message texts — only IDs, types and places. */
+/* TaxiBaza — GA4 events (G-82EESDNFQV). Sent only once the visitor has allowed statistics cookies (Complianz);
+   until then they are kept in this browser (localStorage, up to 7 days) and sent on a later page.
+   No names, e-mails, phones or message texts — only IDs, types and places. */
 (function () {
   'use strict';
-  var queue = [], waited = 0, timer = null;
+  var KEY = 'tbf_ga_q', MAX_AGE = 7 * 864e5, timer = null;
   function lang(){ return (document.documentElement.lang || 'sk').slice(0,2).toLowerCase(); }
-  function flush(){
-    if (typeof window.gtag === 'function') {
-      while (queue.length) { var e = queue.shift(); window.gtag('event', e.name, e.params); }
-      clearInterval(timer); timer = null; return;
-    }
-    waited += 2;
-    if (waited >= 60) { queue.length = 0; clearInterval(timer); timer = null; }
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return mem; } }
+  var mem = [];
+  function save(q){ mem = q; try { localStorage.setItem(KEY, JSON.stringify(q)); } catch (e) {} }
+  function cookie(name){ var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? m[1] : null; }
+  /* Complianz: statistics allowed? (no Complianz on the page -> gtag alone decides) */
+  function allowed(){
+    if (typeof window.gtag !== 'function') return false;
+    var st = cookie('cmplz_statistics'), mk = cookie('cmplz_marketing');
+    if (st === null && mk === null) return !document.querySelector('#cmplz-cookiebanner-container, .cmplz-cookiebanner');
+    return st === 'allow' || mk === 'allow';
   }
+  function flush(){
+    var q = load(); if (!q.length) { stop(); return; }
+    var now = Date.now();
+    q = q.filter(function (e) { return now - (e.t || now) < MAX_AGE; });
+    if (!allowed()) { save(q); return; }
+    while (q.length) { var e = q.shift(); window.gtag('event', e.name, e.params); }
+    save([]); stop();
+  }
+  function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+  function start(){ if (!timer) { timer = setInterval(flush, 1500); } setTimeout(flush, 300); }
   window.tbTrack = function (name, params) {
     params = params || {}; params.site_lang = params.site_lang || lang();
-    if (typeof window.gtag === 'function') { window.gtag('event', name, params); return; }
-    queue.push({ name: name, params: params });
-    if (!timer) { waited = 0; timer = setInterval(flush, 2000); }
+    var q = load(); q.push({ name: name, params: params, t: Date.now() }); save(q); start();
   };
+  /* Events handed over by the server before a redirect (sign_up, listing_submit). */
+  (function take(){
+    var raw = cookie('tbf_ga'); if (!raw) return;
+    document.cookie = 'tbf_ga=; Max-Age=0; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    try { (JSON.parse(decodeURIComponent(raw)) || []).forEach(function (e) { if (e && (e[0] === 'sign_up' || e[0] === 'listing_submit')) window.tbTrack(e[0], e[1] || {}); }); } catch (err) {}
+  })();
+  if (load().length) start();
+  ['cmplz_status_change', 'cmplz_enable_category', 'cmplz_fire_categories'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(flush, 500); }); });
   function listingId(el){
     var f = document.querySelector('#tb-owner-form input[name="listing_id"]');
     if (f && f.value) return f.value;
