@@ -36,6 +36,10 @@ $gallery      = get_field( 'gallery',              $post_id );
 $phone        = (string) get_user_meta( $author_id, 'phone',    true );
 $telegram     = (string) get_user_meta( $author_id, 'telegram', true );
 $whatsapp     = (string) get_user_meta( $author_id, 'whatsapp', true );
+// The listing's own contacts first, the profile for the empty ones (plugin taxibaza-fleets).
+if ( function_exists( 'tbf_listing_contacts' ) ) {
+	[ 'phone' => $phone, 'telegram' => $telegram, 'whatsapp' => $whatsapp ] = tbf_listing_contacts( $post_id );
+}
 
 $city_terms     = get_the_terms( $post_id, 'city' );
 $platform_terms = get_the_terms( $post_id, 'platform' );
@@ -172,6 +176,7 @@ get_header();
               width="760"
               height="473"
             />
+            <?php echo function_exists( 'tbf_rented_overlay' ) ? tbf_rented_overlay( $post_id ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
           </div>
           <?php if ( count( $gallery_images ) > 1 ) : ?>
           <div class="tb-gallery__thumbs">
@@ -327,6 +332,9 @@ get_header();
 /* ── Lightbox (Figma 364:31 desktop / 366:31 mobile) ── */
 $lb_author     = get_userdata( $author_id );
 $lb_name       = $lb_author ? $lb_author->display_name : '';
+if ( function_exists( 'tbf_public_owner_name' ) ) {
+	$lb_name = tbf_public_owner_name( $post_id );
+}
 $lb_role_label = tb_opt( 'tb_cat_role_owner', __( 'Власник авто', 'taxi-rental' ) );
 $lb_fleet      = function_exists( 'tbf_listing_owner' ) ? tbf_listing_owner( $post_id ) : null;
 if ( null !== $lb_fleet ) {

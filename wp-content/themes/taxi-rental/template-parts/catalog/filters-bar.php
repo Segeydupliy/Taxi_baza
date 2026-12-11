@@ -66,6 +66,7 @@ if ( $active_pmax )     $base_params['price_max']    = $active_pmax;
 if ( $active_dmin )     $base_params['deposit_min']  = $active_dmin;
 if ( $active_dmax )     $base_params['deposit_max']  = $active_dmax;
 if ( $active_order && 'date_desc' !== $active_order ) $base_params['orderby'] = $active_order;
+if ( ! empty( $_GET['free'] ) ) $base_params['free'] = '1'; // "Len voľné" (plugin taxibaza-fleets). phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 /**
  * Build URL for an option inside a dropdown: replaces one param, keeps the rest.
@@ -491,6 +492,12 @@ $chevron_svg = '<svg class="tb-filter-pill__chevron" width="12" height="12" view
 				</form>
 			</div>
 		</div>
+
+		<?php if ( function_exists( 'tbf_free_filter_link' ) ) : ?>
+		<div class="tb-filter-drop tbf-free-drop">
+			<?php echo tbf_free_filter_link( add_query_arg( $base_params, $archive_url ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
+		</div>
+		<?php endif; ?>
 
 		<div class="tb-filter-sheet__foot">
 			<a href="<?php echo esc_url( $reset_all_url ); ?>" class="tb-btn tb-btn--outline tb-filter-sheet__reset">

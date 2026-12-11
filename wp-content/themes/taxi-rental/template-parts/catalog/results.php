@@ -25,6 +25,10 @@ $tb_q        = $args['query'] ?? null;
 $tb_paged    = (int) ( $args['paged'] ?? 1 );
 $tb_base     = (string) ( $args['base_url'] ?? get_post_type_archive_link( 'car_listing' ) );
 $tb_qargs    = (array) ( $args['query_args'] ?? [] );
+// "Len voľné" (plugin taxibaza-fleets) survives "Load more".
+if ( ! empty( $_GET['free'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$tb_qargs['free'] = '1';
+}
 $tb_lm_class = (string) ( $args['load_more_class'] ?? 'tb-btn--outline' );
 
 if ( ! $tb_q instanceof WP_Query ) {

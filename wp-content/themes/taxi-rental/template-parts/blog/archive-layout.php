@@ -12,10 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $current_cat = is_category() ? get_queried_object_id() : 0;
+$current_tag = is_tag() ? get_queried_object() : null;
 $categories  = get_categories( [ 'hide_empty' => true ] );
 
 $blog_home = get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/blog/' );
 $blog_base = is_category() ? get_category_link( $current_cat ) : $blog_home;
+if ( $current_tag instanceof WP_Term ) {
+	$blog_base = get_tag_link( $current_tag );
+}
 
 // #95/#96 — search and sort. The term deliberately does NOT ride on "s":
 // that is a WordPress-reserved var and would hand the request to the global
@@ -54,8 +58,18 @@ $blog_url = static function ( string $base, array $extra = [] ) use ( $blog_q, $
 	<div class="tb-container">
 
 		<h1 class="tb-blog__title">
-			<?php echo esc_html( tb_opt( 'tb_blog_title', __( 'Корисні матеріали для водіїв та власників авто', 'taxi-rental' ) ) ); ?>
+			<?php
+			if ( $current_tag instanceof WP_Term ) {
+				echo esc_html( '#' . $current_tag->name );
+			} else {
+				echo esc_html( tb_opt( 'tb_blog_title', __( 'Корисні матеріали для водіїв та власників авто', 'taxi-rental' ) ) );
+			}
+			?>
 		</h1>
+		<?php if ( $current_tag instanceof WP_Term && '' !== trim( (string) $current_tag->description ) ) : ?>
+			<p class="tb-blog__tag-desc"><?php echo esc_html( wp_strip_all_tags( $current_tag->description ) ); ?></p>
+		<?php endif; ?>
+		<?php echo function_exists( 'tbf_blog_city_pills' ) ? tbf_blog_city_pills( $blog_base ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
 
 		<?php // Figma 246:7008 — category dropdown on the left, two 39x39 icons right. ?>
 		<div class="tb-blog__toolbar" data-tb-toolbar>

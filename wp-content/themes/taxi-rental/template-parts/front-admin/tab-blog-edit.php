@@ -33,6 +33,11 @@ if ( is_wp_error( $blog_cats ) ) {
 	$blog_cats = [];
 }
 $post_cats      = $post ? wp_get_post_categories( $post_id ) : [];
+// Cities of the article (plugin taxibaza-fleets attaches `city` to posts).
+$blog_cities    = is_object_in_taxonomy( 'post', 'city' ) ? get_terms( [ 'taxonomy' => 'city', 'hide_empty' => false, 'orderby' => 'name' ] ) : [];
+$blog_cities    = is_wp_error( $blog_cities ) ? [] : $blog_cities;
+$post_cities    = ( $post && $blog_cities ) ? wp_get_object_terms( $post_id, 'city', [ 'fields' => 'ids' ] ) : [];
+$post_cities    = is_wp_error( $post_cities ) ? [] : array_map( 'intval', $post_cities );
 $selected_cat   = $post_cats ? (int) $post_cats[0] : 0;
 
 $back_url = add_query_arg( 'tab', 'blog', $panel_url );
@@ -130,6 +135,20 @@ $saved_state = sanitize_key( wp_unslash( $_GET['saved'] ?? '' ) );
 					<?php echo esc_html( tb_opt( 'tb_fa_be_err_category', 'Toto pole je povinné.' ) ); ?>
 				</p>
 			</div>
+
+			<?php if ( $blog_cities ) : ?>
+			<div class="tb-fa-blog-field">
+				<span class="tb-fa-blog-label"><?php echo esc_html( function_exists( 'TaxiBaza\Fleets\t' ) ? \TaxiBaza\Fleets\t( 'city_label' ) : 'Mesto' ); ?></span>
+				<div class="tb-fa-blog-cities" id="tb-blog-cities" style="display:flex;flex-wrap:wrap;gap:8px 16px">
+					<?php foreach ( $blog_cities as $city ) : ?>
+					<label style="display:inline-flex;gap:6px;align-items:center">
+						<input type="checkbox" value="<?php echo esc_attr( $city->term_id ); ?>" <?php checked( in_array( (int) $city->term_id, $post_cities, true ) ); ?>>
+						<?php echo esc_html( $city->name ); ?>
+					</label>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<?php endif; ?>
 
 			<div class="tb-fa-blog-field">
 				<label class="tb-fa-blog-label" for="tb-blog-date">

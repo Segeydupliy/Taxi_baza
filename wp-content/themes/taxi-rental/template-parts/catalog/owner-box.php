@@ -15,6 +15,10 @@ $is_own_listing = (bool) ( $args['is_own_listing'] ?? false );
 
 $author = get_userdata( $author_id );
 $name   = $author ? $author->display_name : '';
+// Visitors see "Adam V." (or the fleet's name) — plugin taxibaza-fleets.
+if ( function_exists( 'tbf_public_owner_name' ) && $post_id ) {
+	$name = tbf_public_owner_name( $post_id );
+}
 
 $role_label = tb_opt( 'tb_cat_role_owner', __( 'Власник авто', 'taxi-rental' ) );
 // Fleet accounts choose per listing whether it is shown as the fleet's (plugin taxibaza-fleets).
@@ -80,6 +84,8 @@ $label_tg_join = tb_opt( 'tb_cat_owner_tg_btn', __( 'Приєднатись до
   <?php if ( $bio ) : ?>
   <p class="tb-owner-box__bio"><?php echo esc_html( $bio ); ?></p>
   <?php endif; ?>
+
+  <?php echo function_exists( 'tbf_rented_similar' ) ? tbf_rented_similar( $post_id ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
 
   <button
     type="button"

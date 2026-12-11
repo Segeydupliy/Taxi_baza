@@ -99,6 +99,8 @@ get_header();
     </div><!-- /.tb-city-catalog -->
   </div>
 
+  <?php echo function_exists( 'tbf_city_sections' ) ? tbf_city_sections( $city_term ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin (articles and partner fleets of the city). ?>
+
   <!-- Telegram CTA -->
   <section class="tb-cta-tg">
     <div class="tb-container">

@@ -1400,6 +1400,11 @@
 				thumbnail_id:   blogThumbIdEl  ? blogThumbIdEl.value : 0,
 				thumb_cleared:  blogThumbCleared ? blogThumbCleared.value : 0,
 			});
+			// Cities of the article (plugin taxibaza-fleets).
+			var blogCitiesBox = document.getElementById('tb-blog-cities');
+			if (blogCitiesBox) {
+				body.set('tbf_city', Array.from(blogCitiesBox.querySelectorAll('input:checked')).map(function (i) { return i.value; }).join(','));
+			}
 
 			// Disable all save buttons.
 			[blogSaveDraft, blogSavePublish].concat(Array.from(blogDraftBtns)).concat(Array.from(blogPublishBtns)).forEach(function (b) {

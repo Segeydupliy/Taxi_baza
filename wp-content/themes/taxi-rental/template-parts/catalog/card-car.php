@@ -26,7 +26,7 @@ $label_from = tb_opt( 'tb_cat_price_from', __( 'від', 'taxi-rental' ) );
 $label_unit = tb_opt( 'tb_cat_price_unit', __( '/ тиждень', 'taxi-rental' ) );
 $label_more = tb_opt( 'tb_cat_card_more', __( 'Детальніше', 'taxi-rental' ) );
 ?>
-<article class="tb-car-card">
+<article class="tb-car-card<?php echo ( function_exists( 'tbf_rented_overlay' ) && '' !== tbf_rented_overlay( $post_id ) ) ? ' tb-car-card--rented' : ''; ?>">
 
 	<a href="<?php echo esc_url( $permalink ); ?>" class="tb-car-card__image-wrap" tabindex="-1" aria-hidden="true">
 		<?php if ( $thumb_url ) : ?>
@@ -41,6 +41,7 @@ $label_more = tb_opt( 'tb_cat_card_more', __( 'Детальніше', 'taxi-rent
 				<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11m-14 0h14m-14 0a2 2 0 00-2 2v3h2m12-5a2 2 0 012 2v3h-2m-12 0h12m-12 0v2a1 1 0 001 1h1a1 1 0 001-1v-2m8 0v2a1 1 0 001 1h1a1 1 0 001-1v-2M7 13.5h.01M17 13.5h.01" stroke="#c4c4c4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 			</div>
 		<?php endif; ?>
+		<?php echo function_exists( 'tbf_rented_overlay' ) ? tbf_rented_overlay( $post_id ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
 	</a>
 
 	<div class="tb-car-card__body">
@@ -58,6 +59,7 @@ $label_more = tb_opt( 'tb_cat_card_more', __( 'Детальніше', 'taxi-rent
 						<?php echo esc_html( $city_name ); ?>
 					</p>
 				<?php endif; ?>
+				<?php echo function_exists( 'tbf_rented_similar' ) ? tbf_rented_similar( $post_id ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin. ?>
 			</div>
 
 			<?php if ( $ride_cat_terms && ! is_wp_error( $ride_cat_terms ) ) : ?>

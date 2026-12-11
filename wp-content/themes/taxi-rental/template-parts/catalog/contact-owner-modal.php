@@ -63,6 +63,9 @@ $consent_tpl      = tb_opt(
  */
 $owner_id    = $post_id ? (int) get_post_field( 'post_author', $post_id ) : 0;
 $owner_name  = $owner_id ? (string) get_the_author_meta( 'display_name', $owner_id ) : '';
+if ( $post_id && function_exists( 'tbf_public_owner_name' ) ) {
+	$owner_name = tbf_public_owner_name( $post_id );
+}
 $fleet_owner = ( $post_id && function_exists( 'tbf_listing_owner' ) ) ? tbf_listing_owner( $post_id ) : null;
 if ( $fleet_owner && '' !== $fleet_owner['name'] ) {
 	$owner_name = $fleet_owner['name'];
