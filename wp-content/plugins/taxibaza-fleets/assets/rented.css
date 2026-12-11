@@ -1,5 +1,6 @@
 /* Rented / available (plugin taxibaza-fleets). */
-.tb-car-card__image-wrap, .tb-gallery__main, .tbf-rented-host { position: relative; display: block; }
+.tb-car-card__image-wrap, .tb-gallery__main-wrap, .tbf-rented-host { position: relative; }
+.tb-car-card__image-wrap { display: block; }
 .tbf-rented { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; border-radius: inherit; z-index: 2; }
 .tbf-rented__badge { background: #02c97a; color: #fff; font-weight: 700; font-size: 16px; line-height: 1; padding: 8px 14px; border-radius: 999px; letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .tbf-rented__date { color: #fff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
