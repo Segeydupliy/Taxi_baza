@@ -106,8 +106,31 @@ final class WPML_Guard {
 			return; // Already registered with exactly this value.
 		}
 		self::call( [ $context, $name, $value, $allow_empty, $lang ] );
+		if ( self::OPTIONS_CTX === $context ) {
+			self::keep_translations( $name );
+		}
 		self::$cache['h'][ $key ] = $hash;
 		self::$dirty              = true;
+	}
+
+	/**
+	 * A new Slovak text makes WPML mark the Ukrainian / English / Russian
+	 * translations "needs update", and the other languages fall back to an old
+	 * or Slovak text — "saving the options page in one language wipes the
+	 * others". The existing translations stay valid until someone edits them.
+	 */
+	public static function keep_translations( string $name ): void {
+		global $wpdb;
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}icl_string_translations t
+				 INNER JOIN {$wpdb->prefix}icl_strings s ON s.id = t.string_id
+				 SET t.status = 10
+				 WHERE s.context = %s AND s.name = %s AND t.status = 3 AND t.value IS NOT NULL AND t.value <> ''",
+				self::OPTIONS_CTX,
+				$name
+			)
+		);
 	}
 
 	/** @param array<int,mixed> $args */

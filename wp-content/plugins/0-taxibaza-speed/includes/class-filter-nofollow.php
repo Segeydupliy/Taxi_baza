@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Filter_Nofollow {
 
 	/** Query parameters of the catalogue and fleet filters / sorting. */
-	public const KEYS = [ 'cat', 'city', 'platform', 'make', 'model', 'year', 'tb_year', 'fuel', 'transmission', 'price_min', 'price_max', 'deposit_min', 'deposit_max', 'orderby', 'order', 'sort' ];
+	public const KEYS = [ 'cat', 'city', 'platform', 'make', 'model', 'year', 'tb_year', 'fuel', 'transmission', 'price_min', 'price_max', 'deposit_min', 'deposit_max', 'orderby', 'order', 'sort', 'free' ];
 
 	public static function init(): void {
 		add_action( 'template_redirect', [ self::class, 'start' ], 99 );
