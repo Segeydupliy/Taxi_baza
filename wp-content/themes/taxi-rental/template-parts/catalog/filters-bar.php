@@ -90,12 +90,20 @@ $reset_url = static function ( string $key ) use ( $base_params, $archive_url ):
 	return esc_url( empty( $params ) ? $archive_url : add_query_arg( $params, $archive_url ) );
 };
 
-// Term names for active pill labels.
-$active_city_label = $active_city     ? get_term_by( 'slug', $active_city,     'city' )?->name          : '';
-$active_cat_label  = $active_cat      ? get_term_by( 'slug', $active_cat,      'ride_category' )?->name  : '';
-$active_plat_label = $active_platform ? get_term_by( 'slug', $active_platform, 'platform' )?->name       : '';
-$active_make_label = $active_make     ? get_term_by( 'slug', $active_make,     'car_make' )?->name       : '';
-$active_model_label = $active_model   ? get_term_by( 'slug', $active_model,    'car_make' )?->name       : '';
+// Term names for active pill labels. An unknown slug (old link, another
+// language, a bot) used to give null here and a fatal error (HTTP 500) below.
+$tb_term_label = static function ( string $slug, string $taxonomy ): string {
+	if ( '' === $slug ) {
+		return '';
+	}
+	$term = get_term_by( 'slug', $slug, $taxonomy );
+	return $term instanceof WP_Term ? (string) $term->name : $slug;
+};
+$active_city_label  = $tb_term_label( (string) $active_city, 'city' );
+$active_cat_label   = $tb_term_label( (string) $active_cat, 'ride_category' );
+$active_plat_label  = $tb_term_label( (string) $active_platform, 'platform' );
+$active_make_label  = $tb_term_label( (string) $active_make, 'car_make' );
+$active_model_label = $tb_term_label( (string) $active_model, 'car_make' );
 
 // Labels from ACF options.
 $label_reset  = tb_opt( 'tb_cat_filter_reset', __( 'Скинути', 'taxi-rental' ) );
