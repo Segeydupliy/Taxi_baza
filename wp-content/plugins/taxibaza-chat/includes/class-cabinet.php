@@ -58,6 +58,11 @@ final class Cabinet {
 				'open'    => absint( wp_unslash( $_GET['thread'] ?? 0 ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				'mail'    => ! get_user_meta( get_current_user_id(), Access::NO_MAIL, true ),
 				'poll'    => 5000,
+				'boot'    => Rest::boot(
+					get_current_user_id(),
+					absint( wp_unslash( $_GET['thread'] ?? 0 ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+					absint( wp_unslash( $_GET['listing'] ?? 0 ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				),
 				'i18n'    => I18n::all(),
 			]
 		);

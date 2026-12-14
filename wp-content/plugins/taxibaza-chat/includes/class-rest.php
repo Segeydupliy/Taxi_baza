@@ -105,12 +105,36 @@ final class Rest {
 		if ( ! $id ) {
 			return self::error( 'err_generic', 404 );
 		}
-		$uid  = get_current_user_id();
-		$msgs = Store::messages( $id, $uid, 0, (int) $r->get_param( 'before' ), 40 );
-		if ( $msgs && ! $r->get_param( 'before' ) ) {
+		return self::thread_payload( $id, get_current_user_id(), (int) $r->get_param( 'before' ) );
+	}
+
+	/** @return array<string,mixed> */
+	public static function thread_payload( int $id, int $uid, int $before = 0 ): array {
+		$msgs = Store::messages( $id, $uid, 0, $before, 40 );
+		if ( $msgs && ! $before ) {
 			Store::mark_read( $id, $uid, (int) end( $msgs )['id'] );
 		}
 		return [ 'thread' => self::header( $id, $uid ), 'messages' => $msgs, 'more' => count( $msgs ) >= 40 ];
+	}
+
+	/**
+	 * Everything the chat needs on first paint, printed into the page so it
+	 * does not wait for extra round trips (each one boots the whole site).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function boot( int $uid, int $open, int $listing ): array {
+		$out = [ 'threads' => Store::threads_for( $uid ), 'unread' => 0, 'list_version' => self::list_version( $uid ) ];
+		if ( $open && isset( Store::participants( $open )[ $uid ] ) ) {
+			$out['thread'] = self::thread_payload( $open, $uid );
+		} elseif ( $listing ) {
+			$res = self::listing_payload( $listing );
+			if ( $res ) {
+				$out['listing'] = $res + [ 'for' => $listing ];
+			}
+		}
+		$out['unread'] = Store::unread_total( $uid );
+		return $out;
 	}
 
 	public static function sync( \WP_REST_Request $r ) {
@@ -211,9 +235,14 @@ final class Rest {
 	/** Card for a new conversation: the listing and its owner. */
 	public static function listing( \WP_REST_Request $r ) {
 		self::lang( $r );
-		$post = get_post( (int) $r['id'] );
+		return self::listing_payload( (int) $r['id'] ) ?: self::error( 'err_generic', 404 );
+	}
+
+	/** @return array<string,mixed>|null */
+	public static function listing_payload( int $listing_id ): ?array {
+		$post = get_post( $listing_id );
 		if ( ! $post || 'car_listing' !== $post->post_type || 'publish' !== $post->post_status ) {
-			return self::error( 'err_generic', 404 );
+			return null;
 		}
 		return [
 			'listing' => Store::listing_card( (int) $post->ID ),

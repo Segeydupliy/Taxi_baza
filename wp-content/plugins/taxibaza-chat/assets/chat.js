@@ -76,7 +76,13 @@
   }
   listEl.addEventListener('click', function (e) { var b = e.target.closest('.tbc__item'); if (b) openThread(parseInt(b.getAttribute('data-id'), 10)); });
 
+  var BOOT = C.boot || null, BOOT_THREAD = BOOT && BOOT.thread || null, BOOT_LISTING = BOOT && BOOT.listing || null;
   function loadList() {
+    if (BOOT && !S.q) {
+      var b = BOOT; BOOT = null; S.listVersion = b.list_version || '';
+      S.threads = b.threads || []; renderList(); badge(b.unread);
+      return Promise.resolve();
+    }
     return api('threads' + (S.q ? '?q=' + encodeURIComponent(S.q) : '')).then(function (j) {
       S.threads = j.threads || []; renderList(); badge(j.unread);
     });
@@ -169,12 +175,14 @@
     if (t) { t.unread = 0; }
     renderList();
     renderThreadShell(t ? { other: t.other, listing: t.listing, state: '' } : null);
-    return api('threads/' + id).then(function (j) {
+    var pre = BOOT_THREAD && BOOT_THREAD.thread && BOOT_THREAD.thread.id === id ? Promise.resolve(BOOT_THREAD) : api('threads/' + id);
+    BOOT_THREAD = null;
+    return pre.then(function (j) {
       if (S.open !== id) return;
       S.thread = j.thread; S.msgs = j.messages || []; S.more = !!j.more;
       S.last = S.msgs.length ? S.msgs[S.msgs.length - 1].id : 0;
       renderThreadShell(S.thread); renderMsgs(true);
-      loadList();
+      if (t) { t.unread = 0; renderList(); }
     }).catch(function () { S.open = 0; setUrl(); emptyMain(); });
   }
 
@@ -317,7 +325,9 @@
       var existing = S.threads.find(function (t) { return t.listing && t.listing.id === S.start; });
       if (existing) return openThread(existing.id);
       S.startCard = null; S.startOwner = null;
-      return api('listing/' + S.start)
+      var lp = BOOT_LISTING && BOOT_LISTING.for === S.start ? Promise.resolve(BOOT_LISTING) : api('listing/' + S.start);
+      BOOT_LISTING = null;
+      return lp
         .then(function (r) { S.startCard = r.listing; S.startOwner = r.owner; return r; }, function () { return null; })
         .then(function (r) {
           renderThreadShell(null); fit(true);
@@ -326,5 +336,5 @@
         });
     }
     emptyMain();
-  }).finally(poll);
+  }).finally(function () { pollTimer = setTimeout(poll, C.poll); });
 })();
