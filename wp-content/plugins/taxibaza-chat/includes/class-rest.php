@@ -47,6 +47,7 @@ final class Rest {
 		register_rest_route( self::NS, '/threads/(?P<id>\d+)/report', [ 'methods' => 'POST', 'callback' => [ self::class, 'report' ], 'permission_callback' => $auth, 'args' => $id ] );
 		register_rest_route( self::NS, '/sync', [ 'methods' => 'GET', 'callback' => [ self::class, 'sync' ], 'permission_callback' => $auth ] );
 		register_rest_route( self::NS, '/start', [ 'methods' => 'POST', 'callback' => [ self::class, 'start' ], 'permission_callback' => $auth ] );
+		register_rest_route( self::NS, '/listing/(?P<id>\d+)', [ 'methods' => 'GET', 'callback' => [ self::class, 'listing' ], 'permission_callback' => $auth, 'args' => $id ] );
 	}
 
 	public static function can_use(): bool {
@@ -205,6 +206,20 @@ final class Rest {
 			}
 		}
 		return [ 'thread' => $tid ];
+	}
+
+	/** Card for a new conversation: the listing and its owner. */
+	public static function listing( \WP_REST_Request $r ) {
+		self::lang( $r );
+		$post = get_post( (int) $r['id'] );
+		if ( ! $post || 'car_listing' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return self::error( 'err_generic', 404 );
+		}
+		return [
+			'listing' => Store::listing_card( (int) $post->ID ),
+			'owner'   => Store::user_card( (int) $post->post_author ),
+			'own'     => (int) $post->post_author === get_current_user_id(),
+		];
 	}
 
 	/** One conversation per listing whatever language it was opened in. */

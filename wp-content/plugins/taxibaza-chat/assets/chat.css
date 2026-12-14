@@ -1,6 +1,6 @@
 /* TaxiBaza Chat — cabinet "Správy" (Figma User Messages 200:1792 / mobile 264:12079, 264:12363). */
 .tbc { --tbc-bg: #f9f9f9; --tbc-line: #e5e5e5; --tbc-muted: #737373; --tbc-accent: #02f797; --tbc-accent-soft: rgba(2, 247, 151, .1); --tbc-other: #f2f2f2; --tbc-online: #33b266;
-  display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; height: min(779px, calc(100vh - 160px)); min-height: 520px; font-family: inherit; color: #000; }
+  display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; height: var(--tbc-h, min(779px, calc(100vh - 160px))); min-height: 480px; font-family: inherit; color: #000; }
 .tbc *, .tbc *::before, .tbc *::after { box-sizing: border-box; }
 .tbc__loading { grid-column: 1 / -1; background: var(--tbc-bg); border-radius: 16px; }
 .tbc__side, .tbc__main { background: var(--tbc-bg); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
@@ -96,7 +96,7 @@
   .tbc { grid-template-columns: 1fr; gap: 0; height: auto; min-height: 0; }
   .tbc__side { border-radius: 0; background: transparent; }
   .tbc[data-view="thread"] .tbc__side, .tbc[data-view="list"] .tbc__main { display: none; }
-  .tbc__main { border-radius: 0; height: calc(100vh - 140px); min-height: 480px; background: transparent; }
+  .tbc__main { border-radius: 0; height: var(--tbc-h, calc(100vh - 140px)); min-height: 420px; background: transparent; }
   .tbc__back { display: inline-flex; }
   .tbc__head, .tbc__car, .tbc__msgs, .tbc__compose { padding-left: 16px; padding-right: 16px; }
   .tbc__car { padding-top: 16px; padding-bottom: 16px; }

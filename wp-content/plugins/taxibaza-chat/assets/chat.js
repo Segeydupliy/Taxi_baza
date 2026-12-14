@@ -112,7 +112,7 @@
       '<button type="button" class="tbc__tool" data-act="block" title="' + esc(th.state === 'you_blocked' ? T.unblock : T.block) + '" aria-label="' + esc(th.state === 'you_blocked' ? T.unblock : T.block) + '">' + ICON.block + '</button>' +
       '<button type="button" class="tbc__tool" data-act="report" title="' + esc(T.report) + '" aria-label="' + esc(T.report) + '">' + ICON.flag + '</button>' +
       '<button type="button" class="tbc__tool" data-act="delete" title="' + esc(T.delete) + '" aria-label="' + esc(T.delete) + '">' + ICON.trash + '</button></div>' : '';
-    var who = th ? '<div><div class="tbc__name">' + esc(th.other.name) + '</div>' + statusText(th.other) + '</div>' : '<div><div class="tbc__name">' + esc(S.startCard ? S.startCard.owner || '' : '') + '</div></div>';
+    var who = th ? '<div><div class="tbc__name">' + esc(th.other.name) + '</div>' + statusText(th.other) + '</div>' : (S.startOwner ? '<div><div class="tbc__name">' + esc(S.startOwner.name) + '</div>' + statusText(S.startOwner) + '</div>' : '<div></div>');
     mainEl.innerHTML =
       '<header class="tbc__head"><div class="tbc__head-who"><button type="button" class="tbc__back" aria-label="' + esc(T.back) + '">' + ICON.back + '</button>' + who + '</div>' + tools + '</header>' +
       carHtml(th ? th.listing : S.startCard) +
@@ -162,6 +162,7 @@
   }
 
   function openThread(id) {
+    wake();
     S.open = id; S.start = 0; S.startCard = null; setUrl();
     S.msgs = []; S.last = 0; S.thread = null;
     var t = S.threads.find(function (x) { return x.id === id; });
@@ -190,6 +191,7 @@
   function showError(msg) { var p = mainEl.querySelector('.tbc__error'); if (!p) return; p.textContent = msg || ''; p.hidden = !msg; }
 
   function send(ta) {
+    wake();
     var text = ta.value.trim(); if (!text) return;
     showError('');
     if (!S.open && S.start) { return startThread(ta, text); }
@@ -251,7 +253,17 @@
   }
 
   /* ---------- polling ---------- */
+  // Every request boots the whole site (~3 s on this hosting), so poll calmly:
+  // 5 s in an active conversation, slower while nothing happens, 60 s in a background tab.
   var pollTimer;
+  S.idle = 0;
+  function nextDelay() {
+    if (document.hidden) return 60000;
+    S.idle++;
+    var base = S.open ? C.poll : C.poll * 3;
+    return Math.min(base * (1 + Math.floor(S.idle / 6)), 20000);
+  }
+  function wake() { S.idle = 0; }
   function poll() {
     clearTimeout(pollTimer);
     var q = 'sync' + (S.open ? '?thread=' + S.open + '&after=' + S.last : '');
@@ -265,10 +277,38 @@
         var stateChanged = !S.thread || S.thread.state !== j.thread.state || S.thread.other.online !== j.thread.other.online;
         S.thread = j.thread;
         if (stateChanged) { renderThreadShell(S.thread); renderMsgs(true); } else if (changed) renderMsgs(false);
+        if (changed || stateChanged) S.idle = 0;
       }
-    }).catch(function () {}).finally(function () { pollTimer = setTimeout(poll, document.hidden ? C.poll * 4 : C.poll); });
+    }).catch(function () {}).finally(function () { pollTimer = setTimeout(poll, nextDelay()); });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { wake(); poll(); } });
+  ['keydown', 'pointerdown'].forEach(function (ev) { root.addEventListener(ev, wake, { passive: true }); });
+
+
+  /* ---------- fit the chat into the window ---------- */
+  function headerBottom() {
+    var max = 0;
+    document.querySelectorAll('body *').forEach(function (el) {
+      if (el.offsetHeight < 30 || el.offsetHeight > 220) return;
+      var cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') return;
+      var r = el.getBoundingClientRect();
+      if (r.top <= 1 && r.bottom > max && r.width > window.innerWidth / 2) max = r.bottom;
+    });
+    return Math.round(max);
+  }
+  function fit(scroll) {
+    var top = headerBottom(), gap = 12;
+    var h = Math.max(window.innerWidth < 1024 ? 420 : 480, window.innerHeight - top - gap * 2);
+    root.style.setProperty('--tbc-h', Math.min(h, 900) + 'px');
+    if (scroll) {
+      var y = root.getBoundingClientRect().top + window.pageYOffset - top - gap;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+    }
+  }
+  var fitT;
+  window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { fit(false); }, 150); });
+  fit(true);
 
   /* ---------- start ---------- */
   loadList().then(function () {
@@ -276,12 +316,13 @@
     if (S.start) {
       var existing = S.threads.find(function (t) { return t.listing && t.listing.id === S.start; });
       if (existing) return openThread(existing.id);
-      S.startCard = null;
-      return fetch(C.rest.replace(/tbc\/v1\/$/, '') + 'wp/v2/car_listing/' + S.start + '?_fields=title,link,featured_media&_embed=wp:featuredmedia', { credentials: 'same-origin', headers: { 'X-WP-Nonce': C.nonce } })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (p) {
-          if (p) { var m = p._embedded && p._embedded['wp:featuredmedia'] && p._embedded['wp:featuredmedia'][0]; S.startCard = { title: (p.title && p.title.rendered || '').replace(/<[^>]+>/g, '').replace(/&#8211;/g, '–'), url: p.link, image: m && m.media_details && m.media_details.sizes && m.media_details.sizes.thumbnail ? m.media_details.sizes.thumbnail.source_url : (m && m.source_url) || '' }; }
-          renderThreadShell(null); mainEl.querySelector('textarea').focus();
+      S.startCard = null; S.startOwner = null;
+      return api('listing/' + S.start)
+        .then(function (r) { S.startCard = r.listing; S.startOwner = r.owner; return r; }, function () { return null; })
+        .then(function (r) {
+          renderThreadShell(null); fit(true);
+          if (r && r.own) { showError(T.err_own); mainEl.querySelector('.tbc__compose').hidden = true; return; }
+          mainEl.querySelector('textarea').focus({ preventScroll: true });
         });
     }
     emptyMain();
